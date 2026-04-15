@@ -13,7 +13,7 @@ export function Campaigns() {
   const load = async () => {
     setLoading(true);
     const { data } = await api.get<Campaign[]>('/api/campaigns');
-    setList(data);
+    setList(data || []);
     setLoading(false);
   };
 

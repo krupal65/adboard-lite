@@ -20,7 +20,7 @@ export function Dashboard() {
   const [live, setLive] = useState<Record<string, LiveMetric>>({});
 
   useEffect(() => {
-    api.get<Campaign[]>('/api/campaigns').then((r) => setCampaigns(r.data));
+    api.get<Campaign[]>('/api/campaigns').then((r) => setCampaigns(r.data || []));
   }, []);
 
   useEffect(() => {

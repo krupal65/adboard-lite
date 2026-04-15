@@ -22,7 +22,7 @@ export function CampaignDetail() {
 
   useEffect(() => {
     if (!id) return;
-    api.get<Metric[]>(`/api/campaigns/${id}/metrics`, { params: { window } }).then((r) => setMetrics(r.data));
+    api.get<Metric[]>(`/api/campaigns/${id}/metrics`, { params: { window } }).then((r) => setMetrics(r.data || []));
   }, [id, window]);
 
   useEffect(() => {

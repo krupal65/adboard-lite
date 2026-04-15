@@ -25,7 +25,7 @@ func (r *MetricRepo) Insert(ctx context.Context, m *models.Metric) error {
 
 // ListSince returns metrics for a campaign captured in the last `window` duration.
 func (r *MetricRepo) ListSince(ctx context.Context, campaignID uuid.UUID, window time.Duration) ([]models.Metric, error) {
-	var out []models.Metric
+	out := []models.Metric{}
 	err := r.db.SelectContext(ctx, &out,
 		`SELECT id, campaign_id, impressions, clicks, spend_micros, conversions, captured_at
 		 FROM metrics

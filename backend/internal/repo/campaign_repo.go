@@ -14,7 +14,7 @@ type CampaignRepo struct{ db *sqlx.DB }
 func NewCampaignRepo(db *sqlx.DB) *CampaignRepo { return &CampaignRepo{db: db} }
 
 func (r *CampaignRepo) List(ctx context.Context) ([]models.Campaign, error) {
-	var out []models.Campaign
+	out := []models.Campaign{}
 	err := r.db.SelectContext(ctx, &out,
 		`SELECT id, name, platform, status, daily_budget, owner_id, created_at, updated_at
 		 FROM campaigns ORDER BY created_at DESC`)
