@@ -1,101 +1,138 @@
-# Go CRUD API
+# AdBoard-Lite
 
-A simple, production-ready CRUD REST API built with Go, Chi router, and PostgreSQL.
+Real-time ad campaign analytics platform — **Go backend + React frontend**, production-grade patterns in a portfolio-sized scope.
+
+A lite, open-source demonstration of a live enterprise AdTech project: multi-layer caching, WebSocket live updates, JWT/RBAC auth, pluggable ad-provider interface (mocked Google/Facebook Ads for demo), Prometheus metrics, and containerized one-command deployment.
+
+![Dashboard](./docs/screenshot.png)
+
+---
 
 ## Features
 
-- RESTful CRUD endpoints for `users`
-- PostgreSQL persistence with auto-migration
-- Env-based configuration via `.env`
-- Structured routing with `chi`, request logging & panic recovery
-- Clean package layout (`internal/db`, `internal/handlers`, `internal/models`)
+### Backend (Go 1.24)
+- **REST API** — Chi router, structured logging (`slog`), graceful shutdown
+- **JWT auth + RBAC** — sliding-window tokens, `admin`/`user` roles
+- **Multi-layer cache** — Redis L2 with in-memory L1 fallback (auto-degrades if Redis is down)
+- **WebSocket hub** — Gorilla WebSocket, 30s ping/pong keepalive, per-user fan-out
+- **Pluggable Ads Provider** — interface-driven; swap mock ↔ real Google/FB Ads with a single wire change
+- **Background poller** — ingests campaign metrics every 30s, broadcasts over WebSocket
+- **PostgreSQL** — `sqlx`, auto-migrations, connection pooling
+- **Prometheus `/metrics`** — request duration, cache hit rate, WS connections
+- **Rate limiting** — token-bucket per-IP middleware
 
-## Project Structure
+### Frontend (React 18 + TypeScript)
+- **Vite + Tailwind CSS** — fast DX, modern styling
+- **React Router** protected routes + auth context
+- **Live dashboard** — real-time charts (Chart.js) driven by WebSocket
+- **Campaign CRUD** — list, detail, create, update, delete
+- **Auto token refresh** via `X-New-Token` response header
 
-```
-.
-├── main.go
-├── go.mod
-├── .env.example
-├── Makefile
-└── internal/
-    ├── db/       # connection + migrations
-    ├── handlers/ # HTTP handlers
-    └── models/   # data models
-```
+### DevOps
+- **Docker Compose** — one command brings up `postgres + redis + backend + frontend`
+- **Multi-stage Dockerfiles** — small production images
+- **GitHub Actions CI** — lint, test, build on every push
+- **Makefile** — common dev tasks
 
-## Getting Started
+---
 
-### 1. Prerequisites
-- Go 1.24+
-- PostgreSQL 13+
-
-### 2. Setup
+## Quick Start
 
 ```bash
+# 1. Clone
+git clone https://github.com/yourusername/adboard-lite.git
+cd adboard-lite
+
+# 2. Copy env
 cp .env.example .env
-# edit .env with your DB credentials
+
+# 3. Run everything
+docker compose up --build
+
+# 4. Open
+#    Frontend → http://localhost:5173
+#    Backend  → http://localhost:8080
+#    Metrics  → http://localhost:8080/metrics
+
+# Default seeded admin:
+#    email:    admin@adboard.local
+#    password: admin123
+```
+
+## Local dev (without Docker)
+
+```bash
+# Backend
+cd backend
+cp ../.env.example .env
 go mod tidy
+go run ./cmd/server
+
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev
 ```
 
-### 3. Run
+---
 
-```bash
-make run
-# or
-go run .
+## Architecture
+
+```
+                                ┌──────────────┐
+                                │  React (Vite)│
+                                │  Dashboard   │
+                                └──────┬───────┘
+                                       │ REST + WebSocket
+                                       ▼
+    ┌──────────────┐           ┌──────────────┐            ┌──────────────┐
+    │ Mock Provider│───ingest──│  Go Backend  │──cache────▶│    Redis     │
+    │ (Google/FB)  │   30s     │  (chi + ws)  │            │   (L2 TTL)   │
+    └──────────────┘           └──────┬───────┘            └──────────────┘
+                                      │
+                                      ▼
+                               ┌──────────────┐
+                               │  PostgreSQL  │
+                               └──────────────┘
 ```
 
-Server starts on `http://localhost:8080`.
+### Pluggable Ads Provider
+`internal/provider/provider.go` defines the `Provider` interface. The default `MockProvider` generates realistic campaign metrics. Swap for a real implementation without touching handlers, cache, or WebSocket code.
 
-## Environment Variables
-
-| Variable       | Description                  | Default  |
-| -------------- | ---------------------------- | -------- |
-| `PORT`         | HTTP port                    | `8080`   |
-| `DATABASE_URL` | PostgreSQL connection string | required |
-
-## API Endpoints
-
-| Method | Path             | Description      |
-| ------ | ---------------- | ---------------- |
-| GET    | `/health`        | Health check     |
-| GET    | `/api/users`     | List all users   |
-| POST   | `/api/users`     | Create a user    |
-| GET    | `/api/users/{id}`| Get a user by id |
-| PUT    | `/api/users/{id}`| Update a user    |
-| DELETE | `/api/users/{id}`| Delete a user    |
-
-### Example Requests
-
-```bash
-# Create
-curl -X POST http://localhost:8080/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Jane Doe","email":"jane@example.com"}'
-
-# List
-curl http://localhost:8080/api/users
-
-# Get
-curl http://localhost:8080/api/users/1
-
-# Update
-curl -X PUT http://localhost:8080/api/users/1 \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Jane Smith","email":"jane.smith@example.com"}'
-
-# Delete
-curl -X DELETE http://localhost:8080/api/users/1
+```go
+type Provider interface {
+    FetchCampaigns(ctx context.Context, accountID string) ([]Campaign, error)
+    FetchMetrics(ctx context.Context, campaignID string, window Window) (Metrics, error)
+}
 ```
 
-## Build
+---
 
-```bash
-make build
-./bin/app
-```
+## API Reference
+
+| Method | Path                       | Auth       | Description                   |
+| ------ | -------------------------- | ---------- | ----------------------------- |
+| POST   | `/api/auth/register`       | —          | Register user                 |
+| POST   | `/api/auth/login`          | —          | Login, returns JWT            |
+| GET    | `/api/auth/me`             | user       | Current user                  |
+| GET    | `/api/campaigns`           | user       | List campaigns (cached)       |
+| POST   | `/api/campaigns`           | admin      | Create campaign               |
+| GET    | `/api/campaigns/{id}`      | user       | Get campaign                  |
+| PUT    | `/api/campaigns/{id}`      | admin      | Update campaign               |
+| DELETE | `/api/campaigns/{id}`      | admin      | Delete campaign               |
+| GET    | `/api/campaigns/{id}/metrics` | user    | Metrics (2/7/30-day windows)  |
+| GET    | `/ws`                      | user (jwt) | Real-time metrics feed        |
+| GET    | `/health`                  | —          | Health probe                  |
+| GET    | `/metrics`                 | —          | Prometheus metrics            |
+
+---
+
+## Tech Stack
+
+**Backend:** Go 1.24, Chi, sqlx, PostgreSQL, Redis, Gorilla WebSocket, JWT (golang-jwt/v5), Prometheus, slog
+**Frontend:** React 18, TypeScript, Vite, Tailwind CSS, React Router, Chart.js, Axios
+**Infra:** Docker, Docker Compose, GitHub Actions
 
 ## License
 
-MIT
+MIT © 2026

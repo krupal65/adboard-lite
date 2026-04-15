@@ -1,8 +1,16 @@
 .env
+.env.local
 *.exe
 bin/
 tmp/
+dist/
+build/
 vendor/
+coverage.out
+node_modules/
+.next/
+.turbo/
 .idea/
 .vscode/
 *.log
+.DS_Store
