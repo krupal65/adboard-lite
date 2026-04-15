@@ -3,14 +3,16 @@
 @tailwind utilities;
 
 html, body, #root { height: 100%; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.dark body { background: #101010; }
 
 @layer components {
   .btn { @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition; }
-  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50; }
+  .btn-primary { @apply btn bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50; }
   .btn-secondary { @apply btn bg-white border border-slate-300 text-slate-700 hover:bg-slate-50; }
   .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-  .card { @apply rounded-xl bg-white shadow-sm border border-slate-200; }
-  .input { @apply w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500; }
+  .card { @apply rounded-xl bg-white dark:bg-nav-bg shadow-sm border border-slate-200 dark:border-gray-800; }
+  .input { @apply w-full rounded-md border border-slate-300 dark:border-gray-700 dark:bg-nav-bg dark:text-gray-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500; }
   .label { @apply block text-sm font-medium text-slate-700 mb-1; }
-  .select { @apply rounded-md border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500; }
+  .select { @apply rounded-md border border-slate-300 dark:border-gray-700 px-3 py-2 text-sm bg-white dark:bg-nav-bg dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500; }
 }

@@ -59,7 +59,7 @@ export function Campaigns() {
   return (
     <div>
       {/* Top filter bar */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 mb-4">
+      <div className="bg-white dark:bg-[#1F2228] border border-slate-200 dark:border-gray-800 rounded-lg p-4 mb-4">
         <div className="flex flex-wrap items-end gap-4">
           <FilterField label="Main Table">
             <select className="select">
@@ -109,10 +109,10 @@ export function Campaigns() {
       </div>
 
       {/* Main table */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-x-auto">
+      <div className="bg-white dark:bg-[#1F2228] border border-slate-200 dark:border-gray-800 rounded-lg overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wide">
+            <tr className="bg-slate-50 dark:bg-gray-900 text-slate-600 dark:text-gray-400 text-[11px] uppercase tracking-wide">
               <th className="px-3 py-3 text-left font-semibold">Account</th>
               <th className="px-3 py-3 text-left font-semibold">Campaign Name</th>
               <th className="px-3 py-3 text-center font-semibold">Last Tweak</th>
@@ -153,9 +153,9 @@ export function Campaigns() {
               const pill14 = deriveStatus(spend * 3, clicks * 3, conv * 3);
               const active = c.status === 'active';
               return (
-                <tr key={c.id} className="border-t border-slate-100 hover:bg-slate-50">
-                  <td className="px-3 py-3 font-semibold text-slate-900 truncate max-w-xs">{c.name}</td>
-                  <td className="px-3 py-3 text-slate-700 truncate max-w-sm">
+                <tr key={c.id} className="border-t border-slate-100 dark:border-gray-800 hover:bg-slate-50 dark:hover:bg-gray-800/50">
+                  <td className="px-3 py-3 font-semibold text-slate-900 dark:text-gray-100 truncate max-w-xs">{c.name}</td>
+                  <td className="px-3 py-3 text-slate-700 dark:text-gray-300 truncate max-w-sm">
                     <Link to={`/campaigns/${c.id}`} className="hover:text-emerald-600 hover:underline">
                       {c.platform === 'google' ? 'Google Ads - ' : 'FB Conv. - '}{c.name}
                     </Link>

@@ -1,54 +1,73 @@
 import { NavLink } from 'react-router-dom';
+import { useState } from 'react';
+import { MdSpaceDashboard } from 'react-icons/md';
+import { RiContactsFill, RiBookMarkedFill, RiBookMarkedLine } from 'react-icons/ri';
+import { FaFacebookF, FaGoogle, FaMap } from 'react-icons/fa';
+import { IoCall, IoAnalyticsSharp, IoSettingsSharp } from 'react-icons/io5';
+import { BsCalendar2Check, BsFileEarmarkBarGraph, BsBarChartLine } from 'react-icons/bs';
+import { HiOutlineUserGroup } from 'react-icons/hi';
+import { TbChevronLeftPipe, TbChevronRightPipe } from 'react-icons/tb';
 
-const items = [
-  { to: '/', label: 'Dashboard', icon: '📊' },
-  { to: '/campaigns', label: 'Account', icon: '👤' },
-  { to: '/campaigns?platform=facebook', label: 'Facebook Ads', icon: '📘' },
-  { to: '/campaigns?platform=google', label: 'Google Ads', icon: '🔎' },
-  { to: '/mapping', label: 'Mapping', icon: '🗺️' },
-  { to: '/call-center', label: 'Call Center', icon: '📞' },
-  { to: '/analytics', label: 'Analytics', icon: '📈' },
-  { to: '/tasks', label: 'Task Board', icon: '✅' },
-  { to: '/sops', label: 'SOPs', icon: '📋' },
-  { to: '/am-board', label: 'AM Board', icon: '🧭' },
-  { to: '/reporting', label: 'Reporting', icon: '📑' },
-  { to: '/am-data', label: 'AM Data Board', icon: '📦' },
-  { to: '/team', label: 'Team Members', icon: '👥' },
+interface Item { to: string; label: string; Icon: any; separator?: boolean; }
+
+const items: Item[] = [
+  { to: '/', label: 'Dashboard', Icon: MdSpaceDashboard },
+  { to: '/campaigns', label: 'Account', Icon: RiContactsFill },
+  { to: '/campaigns?platform=facebook', label: 'Facebook Ads', Icon: FaFacebookF },
+  { to: '/campaigns?platform=google', label: 'Google Ads', Icon: FaGoogle },
+  { to: '/mapping', label: 'Mapping', Icon: FaMap },
+  { to: '/call-center', label: 'Call Center', Icon: IoCall, separator: true },
+  { to: '/analytics', label: 'Analytics', Icon: IoAnalyticsSharp },
+  { to: '/tasks', label: 'Task Board', Icon: RiBookMarkedFill },
+  { to: '/sops', label: 'SOPs', Icon: RiBookMarkedLine },
+  { to: '/am-board', label: 'AM Board', Icon: BsCalendar2Check },
+  { to: '/reporting', label: 'Paradigm Reporting', Icon: BsFileEarmarkBarGraph },
+  { to: '/am-data', label: 'AM Data Board', Icon: BsBarChartLine },
+  { to: '/team', label: 'Team Members', Icon: HiOutlineUserGroup },
 ];
 
 export function Sidebar() {
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
-    <aside className="w-56 bg-white border-r border-slate-200 flex flex-col h-screen sticky top-0">
-      <div className="px-4 py-4 border-b border-slate-200 flex items-center gap-2">
-        <div className="w-8 h-8 rounded-md bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center text-white font-bold">A</div>
-        <div className="leading-tight">
-          <div className="font-bold text-slate-900 text-sm">AdBoard</div>
-          <div className="text-[10px] text-slate-400 uppercase tracking-wide">Analytics Platform</div>
-        </div>
-      </div>
-      <nav className="flex-1 overflow-y-auto py-2">
+    <aside
+      className={`${collapsed ? 'w-[60px]' : 'w-52 min-w-52'} bg-nav-bg border-r border-gray-800 flex flex-col h-screen sticky top-0 transition-all duration-200`}
+    >
+      <nav className="flex-1 overflow-y-auto py-3">
         {items.map((it) => (
-          <NavLink
-            key={it.label}
-            to={it.to}
-            end={it.to === '/'}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-2 text-sm transition ${
-                isActive
-                  ? 'bg-emerald-50 text-emerald-700 border-r-4 border-emerald-500 font-semibold'
-                  : 'text-slate-600 hover:bg-slate-50'
-              }`
-            }
-          >
-            <span className="w-5 text-base">{it.icon}</span>
-            <span>{it.label}</span>
-          </NavLink>
+          <div key={it.label}>
+            {it.separator && <div className="my-2 border-t border-gray-800 mx-3" />}
+            <NavLink
+              to={it.to}
+              end={it.to === '/'}
+              title={it.label}
+              className={({ isActive }) =>
+                `flex items-center gap-3 mx-2 my-0.5 px-3 py-2 rounded-md text-[14px] 2xl:text-[15px] font-semibold tracking-wide transition ${
+                  isActive
+                    ? 'bg-nav-active text-nav-activeText'
+                    : 'text-nav-icon hover:bg-gray-800/60'
+                }`
+              }
+            >
+              <it.Icon className="w-5 h-5 shrink-0" />
+              {!collapsed && <span className="truncate">{it.label}</span>}
+            </NavLink>
+          </div>
         ))}
       </nav>
-      <div className="border-t border-slate-200 p-3 text-xs text-slate-400">
-        <NavLink to="/settings" className="flex items-center gap-2 hover:text-slate-700">
-          <span>⚙️</span> Settings
-        </NavLink>
+      <div className="border-t border-gray-800 p-3 flex items-center justify-between">
+        {!collapsed && (
+          <NavLink to="/settings" className="flex items-center gap-2 text-nav-icon hover:text-white text-sm">
+            <IoSettingsSharp className="w-5 h-5" /> Settings
+          </NavLink>
+        )}
+        <button
+          onClick={() => setCollapsed((c) => !c)}
+          className="text-nav-icon hover:text-white ml-auto"
+          title={collapsed ? 'Expand' : 'Collapse'}
+        >
+          {collapsed ? <TbChevronRightPipe className="w-5 h-5" /> : <TbChevronLeftPipe className="w-5 h-5" />}
+        </button>
       </div>
     </aside>
   );
