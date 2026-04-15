@@ -54,6 +54,9 @@ func main() {
 	if err := db.Seed(context.Background(), userRepo, cfg); err != nil {
 		log.Warn("seed failed", "err", err)
 	}
+	if err := db.SeedCampaigns(context.Background(), campRepo); err != nil {
+		log.Warn("seed campaigns failed", "err", err)
+	}
 
 	cacheLayer := cache.New(cfg.RedisURL, cfg.CacheTTL, log)
 	jwtSvc := auth.NewJWT(cfg.JWTSecret, cfg.JWTTTL)

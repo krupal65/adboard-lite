@@ -1,51 +1,44 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import { useAuth } from '../store/auth';
 import { useWS } from '../hooks/useWS';
+import { Sidebar } from './Sidebar';
 
 export function Layout() {
   const { user, token, logout } = useAuth();
   const { connected } = useWS(token);
 
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `px-3 py-2 rounded-md text-sm font-medium ${
-      isActive ? 'bg-brand-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-    }`;
-
   return (
-    <div className="min-h-full flex flex-col">
-      <nav className="bg-brand-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2 font-bold text-lg">
-            <span>📊</span> AdBoard
-          </Link>
-          <div className="flex gap-2">
-            <NavLink to="/" end className={linkClass}>Dashboard</NavLink>
-            <NavLink to="/campaigns" className={linkClass}>Campaigns</NavLink>
-          </div>
+    <div className="flex bg-slate-50 min-h-screen">
+      <Sidebar />
+      <div className="flex-1 flex flex-col">
+        <header className="bg-slate-900 text-white h-14 flex items-center justify-between px-6 border-b border-slate-800">
           <div className="flex items-center gap-3">
             <span
-              className={`text-xs px-2 py-1 rounded-full ${
-                connected ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'
+              className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'
               }`}
-              title="WebSocket status"
             >
-              {connected ? '● LIVE' : '○ offline'}
+              {connected ? '● LIVE' : '○ OFFLINE'}
             </span>
-            <div className="text-sm text-slate-300">
-              {user?.name} <span className="text-slate-500">({user?.role})</span>
+            <span className="text-xs text-slate-400">Last sync: {new Date().toLocaleTimeString()}</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="text-right text-sm leading-tight">
+              <div className="font-semibold">{user?.name}</div>
+              <div className="text-[10px] text-slate-400 uppercase">{user?.role}</div>
             </div>
-            <button onClick={logout} className="text-sm text-slate-300 hover:text-white">
+            <button
+              onClick={logout}
+              className="text-slate-300 hover:text-white text-sm border border-slate-700 rounded-md px-3 py-1"
+            >
               Logout
             </button>
           </div>
-        </div>
-      </nav>
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-        <Outlet />
-      </main>
-      <footer className="text-center text-xs text-slate-400 py-4">
-        AdBoard-Lite · Go + React · © 2026
-      </footer>
+        </header>
+        <main className="flex-1 p-6">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

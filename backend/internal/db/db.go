@@ -76,3 +76,43 @@ func Seed(ctx context.Context, userRepo *repo.UserRepo, cfg *config.Config) erro
 	})
 	return err
 }
+
+// SeedCampaigns inserts sample campaigns on first boot so the UI has data immediately.
+func SeedCampaigns(ctx context.Context, campRepo *repo.CampaignRepo) error {
+	existing, err := campRepo.List(ctx)
+	if err != nil {
+		return err
+	}
+	if len(existing) > 0 {
+		return nil
+	}
+	samples := []struct {
+		name     string
+		platform string
+		status   string
+		budget   float64
+	}{
+		{"Gameday Men's Health Billings, MT001", "facebook", "active", 250},
+		{"Advanced Medical Centers - Dothan", "facebook", "active", 180},
+		{"Ancaster Chiro & Laser - PDG", "google", "active", 120},
+		{"Be the New You - Atlanta", "facebook", "paused", 200},
+		{"Be the Younger You - Knoxville", "google", "active", 150},
+		{"Camarillo Spine", "facebook", "active", 300},
+		{"David Allen - Riverside Spine & Physical", "google", "active", 175},
+		{"Elite Chiro (formerly HS Rochester)", "facebook", "active", 220},
+		{"Forge Performance Lab", "google", "active", 140},
+		{"TRT Cancun Testimonial", "facebook", "active", 160},
+	}
+	for _, s := range samples {
+		_, err := campRepo.Create(ctx, &models.Campaign{
+			Name:        s.name,
+			Platform:    s.platform,
+			Status:      s.status,
+			DailyBudget: s.budget,
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
