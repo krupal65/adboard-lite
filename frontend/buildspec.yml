@@ -1,0 +1,36 @@
+version: 0.2
+
+# AWS CodeBuild spec for the AdBoard-Lite React frontend.
+# Builds a Docker image (Vite build + nginx), pushes it to ECR.
+#
+# Required environment variables (set in CodeBuild project):
+#   AWS_ACCOUNT_ID      e.g. 923093694170
+#   AWS_REGION          e.g. ap-south-1
+#   ECR_REPO_NAME       adboard-frontend
+#   VITE_API_URL        e.g. https://api.example.com   (public backend URL)
+
+phases:
+  pre_build:
+    commands:
+      - echo ">>> Logging in to Amazon ECR ($AWS_REGION)"
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - ECR_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO_NAME
+      - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - echo "Image URI $ECR_URI:$IMAGE_TAG"
+
+  build:
+    commands:
+      - echo ">>> Building frontend Docker image with VITE_API_URL=$VITE_API_URL"
+      - docker build --build-arg VITE_API_URL=$VITE_API_URL -t $ECR_URI:$IMAGE_TAG -t $ECR_URI:latest ./frontend
+
+  post_build:
+    commands:
+      - echo ">>> Pushing image to ECR"
+      - docker push $ECR_URI:$IMAGE_TAG
+      - docker push $ECR_URI:latest
+      - printf '{"ImageURI":"%s"}' "$ECR_URI:$IMAGE_TAG" > imageDetail.json
+
+artifacts:
+  files:
+    - imageDetail.json
+  discard-paths: yes
